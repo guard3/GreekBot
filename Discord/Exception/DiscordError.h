@@ -10,6 +10,7 @@ enum class eDiscordError {
 	GeneralError            = -1,
 	UnknownMessage          = 10008,
 	UnknownWebhook          = 10015,
+	UnknownBan              = 10026,
 	UnknownInteraction      = 10062,
 	InteractionAcknowledged = 40060,
 	InvalidFormBody         = 50035

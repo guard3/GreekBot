@@ -34,8 +34,10 @@ cGreekBot::OnHeartbeat() try {
 			co_await RemoveGuildBan(LMG_GUILD_ID, user_id, "Temporary ban expired");
 			unbanned.push_back(user_id);
 			co_await CreateMessage(LMG_CHANNEL_USER_LOG, msg.SetContent(std::format("{:u}'s ban expired", user_id)));
-		} catch (const xDiscordError&) {
-			/* Ban not found but that's fine! */
+		} catch (const xDiscordError& ex) {
+			/* If the ban isn't found then the user was already unbanned, so there's no need to keep the entry */
+			if (ex.code() == eDiscordError::UnknownBan)
+				unbanned.push_back(user_id);
 		}
 		/* If at least one user was unbanned, remove them from the database */
 		if (!unbanned.empty()) {
