@@ -188,7 +188,7 @@ void refTransaction::Close() {
 	if (m_conn) {
 		net::dispatch(dbCtx, [conn = std::exchange(m_conn, {})] mutable {
 			std::error_code ec;
-			if (refTransaction(conn).rollback_impl(ec); ec)
+			if (refTransaction{ conn }.rollback_impl(ec); ec)
 				conn.close();
 			else
 				dbConn = sqlite::connection(conn);
