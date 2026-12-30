@@ -130,7 +130,7 @@ cGreekBot::process_ban(cAppCmdInteraction& i) HANDLER_BEGIN {
 	}
 	/* Make sure we're not banning ourselves */
 	const auto sc = cUtils::CRC32(0, subcommand.GetName());
-	if (i.GetUser().GetId() == GetUser().GetId())
+	if (user->GetId() == GetUser().GetId())
 		co_return co_await InteractionSendMessage(i, get_no_ban_msg(sc));
 	/* Ban */
 	co_await process_ban(i, sc, user->GetId(), user->GetAvatar(), user->GetUsername(), user->GetDiscriminator(), delete_messages, reason, goodbye, expiry_fmt);
