@@ -2,6 +2,7 @@
 #define GREEKBOT_PTR_H
 #include <compare>
 #include <concepts>
+#include <cstddef>
 #include <stdexcept>
 
 class xNullPtrError : public std::exception {
@@ -44,7 +45,7 @@ public:
 	cPtr() noexcept : cPtr<T>() {}
 	cPtr(T* p) noexcept : cPtr<T>(p) {}
 
-	T& operator[](size_t i) const {
+	T& operator[](std::size_t i) const {
 		if (!this->Get()) throw xNullPtrError();
 		return this->Get()[i];
 	}
