@@ -94,6 +94,11 @@ void tag_invoke(Tag, boost::json::value& v, const cVariantComponent<Components..
 
 namespace detail {
 	[[noreturn]] void throw_variant_exception();
+
+	// Check that a component is one of the variant's alternatives before checking if it's constructible from JSON.
+	// The order matters, because components that aren't alternatives may be incomplete types at this point.
+	template<typename Component, typename Value, typename... Components>
+	concept iParsableComponent = (std::same_as<Component, Components> || ...) && std::is_constructible_v<Component, const Value&>;
 }
 
 template<typename Value, iComponent... Components>
@@ -102,41 +107,41 @@ auto tag_invoke(boost::json::value_to_tag<cVariantComponent<Components...>>, con
 
 	switch (auto type = boost::json::value_to<eComponentType>(v.at("type"))) {
 	case COMPONENT_ACTION_ROW:
-		if constexpr (std::is_constructible_v<component_type, std::in_place_type_t<cActionRow>, const Value&>) {
+		if constexpr (detail::iParsableComponent<cActionRow, Value, Components...>) {
 			return component_type(std::in_place_type<cActionRow>, v);
 		}
 		goto LABEL_UNKNOWN;
 	case COMPONENT_BUTTON:
-		if constexpr (std::is_constructible_v<component_type, std::in_place_type_t<cButton>, const Value&>) {
+		if constexpr (detail::iParsableComponent<cButton, Value, Components...>) {
 			return component_type(std::in_place_type<cButton>, v);
 		}
 		goto LABEL_UNKNOWN;
 	case COMPONENT_SELECT_MENU:
-		if constexpr (std::is_constructible_v<component_type, std::in_place_type_t<cSelectMenu>, const Value&>) {
+		if constexpr (detail::iParsableComponent<cSelectMenu, Value, Components...>) {
 			return component_type(std::in_place_type<cSelectMenu>, v);
 		}
 		goto LABEL_UNKNOWN;
 	case COMPONENT_TEXT_INPUT:
-		if constexpr (std::is_constructible_v<component_type, std::in_place_type_t<cTextInput>, const Value&>) {
+		if constexpr (detail::iParsableComponent<cTextInput, Value, Components...>) {
 			return component_type(std::in_place_type<cTextInput>, v);
-		} else if constexpr (std::is_constructible_v<component_type, std::in_place_type_t<cPartialTextInput>, const Value&>) {
+		} else if constexpr (detail::iParsableComponent<cPartialTextInput, Value, Components...>) {
 			return component_type(std::in_place_type<cPartialTextInput>, v);
 		}
 		goto LABEL_UNKNOWN;
 	case COMPONENT_TEXT_DISPLAY:
-		if constexpr (std::is_constructible_v<component_type, std::in_place_type_t<cTextDisplay>, const Value&>) {
+		if constexpr (detail::iParsableComponent<cTextDisplay, Value, Components...>) {
 			return component_type(std::in_place_type<cTextDisplay>, v);
 		}
 		goto LABEL_UNKNOWN;
 	case COMPONENT_LABEL:
-		if constexpr (std::is_constructible_v<component_type, std::in_place_type_t<cLabel>, const Value&>) {
+		if constexpr (detail::iParsableComponent<cLabel, Value, Components...>) {
 			return component_type(std::in_place_type<cLabel>, v);
-		} else if constexpr (std::is_constructible_v<component_type, std::in_place_type_t<cPartialLabel>, const Value&>) {
+		} else if constexpr (detail::iParsableComponent<cPartialLabel, Value, Components...>) {
 			return component_type(std::in_place_type<cPartialLabel>, v);
 		}
 	default:
 	LABEL_UNKNOWN:
-		if constexpr (std::is_constructible_v<component_type, std::in_place_type_t<cUnsupportedComponent>, const Value&>) {
+		if constexpr (detail::iParsableComponent<cUnsupportedComponent, Value, Components...>) {
 			return component_type(std::in_place_type<cUnsupportedComponent>, v);
 		} break;
 	}

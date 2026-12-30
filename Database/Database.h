@@ -3,6 +3,7 @@
 #include "Base.h"
 #include "Coroutines.h"
 #include "SQLite.h"
+#include <functional>
 
 /**
  * Initialize the database file
