@@ -33,14 +33,18 @@ cStarboardDAO::RegisterReaction(crefMessage message, crefUser author) {
 cTask<reaction_entry>
 cStarboardDAO::RemoveReaction(crefMessage message) {
 	return Exec([=, this] {
-		auto [stmt, _] = m_conn.prepare(QUERY_SB_REMOVE_REACTION);
-		stmt.bind(1, message.GetId());
-
 		reaction_entry result{};
-		if (stmt.step()) {
-			result.num_reactions = stmt.column_int(1);
-			if (auto val = stmt.column_int(0))
-				result.starboard_message_id.emplace(val);
+		/* If this is the last reaction, delete the entry since the number of reactions must always be positive; otherwise, decrement */
+		for (const char* query : { QUERY_SB_REMOVE_LAST_REACTION, QUERY_SB_REMOVE_REACTION }) {
+			auto [stmt, _] = m_conn.prepare(query);
+			stmt.bind(1, message.GetId());
+
+			if (stmt.step()) {
+				result.num_reactions = stmt.column_int(1);
+				if (auto val = stmt.column_int(0))
+					result.starboard_message_id.emplace(val);
+				break;
+			}
 		}
 		return result;
 	});

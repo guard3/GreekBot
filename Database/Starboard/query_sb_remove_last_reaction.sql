@@ -1,0 +1,1 @@
+DELETE FROM starboard WHERE msg_id IS ? AND num <= 1 RETURNING sb_msg_id, 0;
